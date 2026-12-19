@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZELGAS.EXE 9.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080611;color:#eee;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#100b20;border-bottom:1px solid #873cff}
+h1{color:#b77aff;letter-spacing:4px;margin:0}
+header p{color:#aaa;font-size:12px}
+#status{color:#55ffad;font-size:12px}
+main{max-width:750px;margin:auto;padding:15px}
+#chat{height:55vh;min-height:300px;overflow-y:auto;border:1px solid #44206d;border-radius:12px;padding:12px;background:#0e0a19}
+.msg{padding:11px 13px;margin:10px 0;border-radius:10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#211333;border-left:3px solid #a34dff}
+.user{background:#172333;border-left:3px solid #55aaff}
+small{color:#b77aff}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;padding:14px;background:#171122;color:white;border:1px solid #7740aa;border-radius:9px;font-size:16px}
+button{padding:12px 16px;background:#8137d6;color:white;border:0;border-radius:9px;font-weight:bold}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{background:#241538;font-size:12px}
+#help{color:#aaa;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+<h1>ZELGAS.EXE</h1>
+<p>VERSION 9.0 — PYTHON ASSISTANT</p>
+<div id="status">● SYSTEM ONLINE</div>
+</header>
+<main>
+<div id="chat"></div>
+<div class="controls">
+<input id="message" placeholder="Écris une commande..." autocomplete="off">
+<button onclick="sendMessage()">ENVOYER</button>
+</div>
+<div class="actions">
+<button onclick="quick('Aide Python')">AIDE PYTHON</button>
+<button onclick="quick('Exemple Python')">EXEMPLE</button>
+<button onclick="quick('Commandes')">COMMANDES</button>
+<button onclick="clearChat()">EFFACER</button>
+</div>
+<p id="help">Essaie : « explique print », « variable », « boucle », « condition », « fonction » ou « erreur Python ».</p>
+</main>
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+
+function addMessage(text,type,save=true){
+const div=document.createElement("div");
+div.className="msg "+type;
+const label=document.createElement("small");
+label.textContent=type==="bot"?"ZELGAS":"TOI";
+const content=document.createElement("div");
+content.textContent=text;
+div.appendChild(label);
+div.appendChild(content);
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+if(save){
+const history=JSON.parse(localStorage.getItem("zelgas9")||"[]");
+history.push({text,type});
+localStorage.setItem("zelgas9",JSON.stringify(history.slice(-60)));
+}
+}
+
+function normalize(text){
+return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+
+function answer(message){
+const m=normalize(message);
+
+if(m.includes("aide python")||m==="python"){
+return "ASSISTANT PYTHON\n\nJe peux expliquer :\n• print : afficher du texte\n• variable : stocker une information\n• input : demander une réponse\n• if / else : créer une condition\n• boucle : répéter une action\n• fonction : organiser du code\n\nÉcris le nom d'un élément pour commencer.";
+}
+if(m.includes("print")){
+return "COMMANDE : print()\n\nElle sert à afficher un message.\n\nExemple :\nprint(\"Bonjour !\")\n\nRésultat :\nBonjour !";
+}
+if(m.includes("variable")){
+return "LES VARIABLES\n\nUne variable garde une information.\n\nExemple :\nnom = \"Alex\"\nage = 15\nprint(nom)";
+}
+if(m.includes("input")){
+return "COMMANDE : input()\n\nElle permet de demander une information.\n\nExemple :\nnom = input(\"Ton nom : \")\nprint(\"Salut\", nom)";
+}
+if(m.includes("condition")||m.includes("if")||m.includes("else")){
+return "LES CONDITIONS\n\nElles permettent au programme de choisir une action.\n\nExemple :\nage = 18\nif age >= 18:\n    print(\"Majeur\")\nelse:\n    print(\"Mineur\")";
+}
+if(m.includes("boucle")||m.includes("for")||m.includes("while")){
+return "LES BOUCLES\n\nUne boucle répète une action.\n\nExemple :\nfor i in range(5):\n    print(i)\n\nLe programme affiche les nombres de 0 à 4.";
+}
+if(m.includes("fonction")||m.includes("def")){
+return "LES FONCTIONS\n\nUne fonction regroupe des instructions.\n\nExemple :\ndef saluer():\n    print(\"Bonjour !\")\n\nsaluer()";
+}
+if(m.includes("erreur")||m.includes("bug")||m.includes("debug")){
+return "MODE DEBUG\n\nPour comprendre une erreur Python :\n1. Lis le message d'erreur.\n2. Repère la ligne indiquée.\n3. Vérifie les parenthèses et les guillemets.\n4. Vérifie les espaces au début des lignes.\n\nTu peux m'envoyer le message d'erreur pour que je t'aide.";
+}
+if(m.includes("exemple")){
+return "EXEMPLE PYTHON\n\nnom = input(\"Ton nom : \")\nprint(\"Bienvenue\", nom)\n\nCe programme demande ton nom puis affiche un message.";
+}
+if(m.includes("commande")){
+return "COMMANDES DISPONIBLES\n\n• aide python\n• explique print\n• variable\n• input\n• condition\n• boucle\n• fonction\n• erreur Python\n• exemple Python";
+}
+if(m.includes("bonjour")||m.includes("salut")||m.includes("hello")){
+return "Connexion établie. Bonjour ! Que veux-tu faire aujourd'hui ?";
+}
+if(m.includes("qui es-tu")||m.includes("ton nom")){
+return "Je suis ZELGAS.EXE, un assistant numérique conçu pour aider à apprendre et comprendre la programmation.";
+}
+if(m.includes("merci")){
+return "Message reçu. Je suis là pour t'aider à progresser en programmation.";
+}
+return "Je n'ai pas encore de réponse programmée pour cette demande.\n\nEssaie « commandes » pour voir ce que je sais expliquer.";
+}
+
+function sendMessage(){
+const text=input.value.trim();
+if(!text)return;
+addMessage(text,"user");
+input.value="";
+setTimeout(()=>addMessage(answer(text),"bot"),250);
+}
+
+function quick(text){
+input.value=text;
+sendMessage();
+}
+
+function clearChat(){
+if(confirm("Effacer toute la conversation ?")){
+localStorage.removeItem("zelgas9");
+chat.innerHTML="";
+addMessage("Historique effacé. Système prêt.","bot");
+}
+}
+
+input.addEventListener("keydown",function(e){
+if(e.key==="Enter")sendMessage();
+});
+
+const history=JSON.parse(localStorage.getItem("zelgas9")||"[]");
+if(history.length){
+history.forEach(item=>addMessage(item.text,item.type,false));
+}else{
+addMessage("Système initialisé.\n\nBienvenue dans ZELGAS.EXE 9.0.\n\nJe peux t'aider à apprendre les bases de Python. Écris « commandes » pour commencer.","bot");
+}
+</script>
+</body>
+</html>
